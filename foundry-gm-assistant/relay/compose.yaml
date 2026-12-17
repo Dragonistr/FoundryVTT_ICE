@@ -1,0 +1,15 @@
+name: foundry-gm-assistant
+
+services:
+  assistant:
+    image: node:22-alpine
+    working_dir: /app
+    command: ["node", "server.mjs"]
+    env_file: config.env
+    environment:
+      FOUNDRY_ASSISTANT_HOST: 0.0.0.0
+      FOUNDRY_ASSISTANT_PORT: "8787"
+    volumes:
+      - ./server.mjs:/app/server.mjs:ro
+    ports:
+      - "127.0.0.1:8787:8787"

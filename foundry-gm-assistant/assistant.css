@@ -1,0 +1,73 @@
+.foundry-gm-assistant .gm-assistant-panel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.65rem;
+  min-height: 0;
+  overflow: auto;
+}
+
+.foundry-gm-assistant .gm-assistant-thread {
+  flex: 1 1 8rem;
+  min-height: 6rem;
+  overflow: auto;
+}
+
+.foundry-gm-assistant .gm-assistant-context,
+.foundry-gm-assistant .gm-assistant-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.foundry-gm-assistant button {
+  width: auto;
+}
+
+.foundry-gm-assistant .gm-assistant-message,
+.foundry-gm-assistant .gm-assistant-preview {
+  border: 1px solid var(--color-border-light-2, #7776);
+  border-radius: 0.35rem;
+  margin: 0 0 0.4rem;
+  padding: 0.55rem 0.7rem;
+}
+
+.foundry-gm-assistant .gm-assistant-user {
+  border-inline-start-width: 3px;
+}
+
+.foundry-gm-assistant .gm-assistant-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.foundry-gm-assistant .gm-assistant-preview {
+  max-height: 16rem;
+  overflow: auto;
+}
+
+.foundry-gm-assistant .gm-assistant-preview code {
+  overflow-wrap: anywhere;
+}
+
+.foundry-gm-assistant .gm-assistant-composer textarea,
+.foundry-gm-assistant textarea[name="macroCode"] {
+  width: 100%;
+  min-height: 3.5rem;
+  resize: vertical;
+}
+
+.foundry-gm-assistant textarea[name="macroCode"] {
+  font-family: var(--font-monospace, monospace);
+}
+
+.foundry-gm-assistant .gm-assistant-connection label,
+.foundry-gm-assistant .gm-assistant-preview label {
+  display: block;
+  margin: 0.25rem 0;
+}
+
+.foundry-gm-assistant .gm-assistant-status {
+  margin: 0;
+}

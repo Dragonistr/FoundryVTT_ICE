@@ -1,0 +1,89 @@
+<section class="gm-assistant-panel">
+  {{#if subjectName}}
+  <div class="gm-assistant-context">
+    <span>Карточка <strong>{{subjectName}}</strong></span>
+    <button type="button" data-action="clearSubject" {{#if busy}}disabled{{/if}} title="Убрать карточку из контекста" aria-label="Убрать карточку из контекста">
+      <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+    </button>
+  </div>
+  {{/if}}
+
+  <div class="gm-assistant-thread" data-thread role="log" aria-label="Диалог">
+    {{#each messages}}
+    <article class="gm-assistant-message gm-assistant-{{role}}">
+      <strong>{{label}}</strong>
+      <div class="gm-assistant-text">{{text}}</div>
+      {{#if sources}}
+      <ul class="gm-assistant-sources">
+        {{#each sources}}
+        <li><a href="{{url}}" target="_blank" rel="noopener noreferrer">{{title}}</a></li>
+        {{/each}}
+      </ul>
+      {{/if}}
+    </article>
+    {{else}}
+    <p>Открой карточку и выбери «Помощник ведущего» в её меню или задай вопрос о Foundry.</p>
+    {{/each}}
+  </div>
+
+  {{#if preview}}
+  <section class="gm-assistant-preview" aria-label="Предпросмотр">
+    <strong>{{previewTitle}}</strong>
+    {{#if preview.code}}
+    <label>Имя макроса <input name="macroName" value="{{preview.name}}" maxlength="160" {{#if busy}}disabled{{/if}}></label>
+    <label>Код макроса <textarea name="macroCode" rows="6" maxlength="16000" spellcheck="false" {{#if busy}}disabled{{/if}}>{{preview.code}}</textarea></label>
+    {{else}}
+    <table>
+      <thead><tr><th>Поле</th><th>Было</th><th>Станет</th></tr></thead>
+      <tbody>
+        {{#each changes}}
+        <tr>
+          <th scope="row"><code>{{path}}</code></th>
+          <td>{{before}}</td>
+          <td>
+            {{#if asBoolean}}
+            <input data-change-value type="checkbox" aria-label="Новое значение {{path}}" {{#if after}}checked{{/if}} {{#if ../busy}}disabled{{/if}}>
+            {{else if asNumber}}
+            <input data-change-value type="number" step="any" value="{{after}}" aria-label="Новое значение {{path}}" {{#if ../busy}}disabled{{/if}}>
+            {{else}}
+            <input data-change-value value="{{after}}" maxlength="160" aria-label="Новое значение {{path}}" {{#if ../busy}}disabled{{/if}}>
+            {{/if}}
+          </td>
+        </tr>
+        {{/each}}
+      </tbody>
+    </table>
+    {{/if}}
+    <div class="gm-assistant-actions">
+      <button type="button" data-action="applyProposal" {{#if busy}}disabled{{/if}}>{{applyLabel}}</button>
+      <button type="button" data-action="discardProposal" {{#if busy}}disabled{{/if}}>Закрыть предпросмотр</button>
+    </div>
+  </section>
+  {{/if}}
+
+  <div class="gm-assistant-composer">
+    <textarea name="question" aria-label="Вопрос или задание" placeholder="Сделай копию этого предмета и предложи новые характеристики" rows="3" maxlength="3000" {{#if busy}}disabled{{/if}}>{{draft}}</textarea>
+    <div class="gm-assistant-actions">
+      <button type="button" data-action="send" {{#if busy}}disabled{{/if}}><i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Отправить</button>
+      <label><input type="checkbox" name="searchDocs" {{#if searchDocs}}checked{{/if}} {{#if busy}}disabled{{/if}}> Искать документацию</label>
+      {{#if trialEnabled}}<button type="button" data-action="trial" {{#if busy}}disabled{{/if}}>Пробная копия без API</button>{{/if}}
+    </div>
+  </div>
+
+  {{#if busy}}<p class="gm-assistant-status" role="status">Выполняется запрос…</p>{{/if}}
+  {{#if status}}<p class="gm-assistant-status" role="status">{{status}}</p>{{/if}}
+
+  <details class="gm-assistant-connection" {{#unless connectionReady}}open{{/unless}}>
+    <summary>Подключение OpenAI</summary>
+    <label>Адрес обработчика
+      <input name="endpoint" type="url" value="{{endpoint}}" {{#if busy}}disabled{{/if}}>
+    </label>
+    <label>Токен обработчика
+      <input name="token" type="password" autocomplete="new-password" {{#if connectionReady}}placeholder="Токен сохранён"{{/if}} {{#if busy}}disabled{{/if}}>
+    </label>
+    <div class="gm-assistant-actions">
+      <button type="button" data-action="saveConnection" {{#if busy}}disabled{{/if}}>Сохранить подключение</button>
+      <button type="button" data-action="checkConnection" {{#if busy}}disabled{{/if}} {{#unless connectionReady}}disabled{{/unless}}>Проверить подключение</button>
+    </div>
+  </details>
+</section>
