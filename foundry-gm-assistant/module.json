@@ -2,7 +2,7 @@
   "id": "foundry-gm-assistant",
   "title": "Помощник ведущего",
   "description": "Чат OpenAI с контекстом открытой карточки, предпросмотром правок и черновиками макросов.",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "compatibility": {
     "minimum": "13",
     "maximum": "14"
@@ -15,5 +15,5 @@
   ],
   "url": "https://github.com/Dragonistr/FoundryVTT_ICE/tree/main/foundry-gm-assistant",
   "manifest": "https://raw.githubusercontent.com/Dragonistr/FoundryVTT_ICE/main/foundry-gm-assistant/module.json",
-  "download": "https://raw.githubusercontent.com/Dragonistr/FoundryVTT_ICE/main/foundry-gm-assistant/releases/v0.2.0/foundry-gm-assistant.zip"
+  "download": "https://raw.githubusercontent.com/Dragonistr/FoundryVTT_ICE/main/foundry-gm-assistant/releases/v0.2.1/foundry-gm-assistant.zip"
 }

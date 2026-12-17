@@ -1,6 +1,9 @@
 import { editableFields, proposalFor, patchFor } from "./changes.mjs";
 
 const ID = "foundry-gm-assistant";
+const TITLE = "Помощник ведущего";
+const ICON = "fa-solid fa-wand-magic-sparkles";
+const PANEL_ID = `${ID}-panel`;
 const DEFAULT_ENDPOINT = "http://127.0.0.1:8787/foundry-assistant/v1/reply";
 const SUPPORTED = new Set(["Actor", "Item", "Macro", "JournalEntry", "JournalEntryPage"]);
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
@@ -57,9 +60,9 @@ function sheetDocument(application) {
 
 class Assistant extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
-    id: `${ID}-panel`,
+    id: PANEL_ID,
     classes: [ID],
-    window: { title: "Помощник ведущего", icon: "fa-solid fa-wand-magic-sparkles", resizable: true },
+    window: { title: TITLE, icon: ICON, resizable: true },
     position: { width: 580, height: 660 },
     actions: {
       send: Assistant.#send,
@@ -332,42 +335,73 @@ class Assistant extends HandlebarsApplicationMixin(ApplicationV2) {
 
 let assistant;
 function openAssistant(subject = null) {
-  if (!game.user.isGM) return;
-  assistant ??= new Assistant();
+  if (!game.user?.isGM) return;
+  assistant = foundry.applications.instances?.get(PANEL_ID) ?? assistant ?? new Assistant();
   return assistant.open(subject);
+}
+
+function addSettingsButton(element) {
+  const root = element?.[0] ?? element;
+  if (!game.user?.isGM || !root?.querySelector || root.querySelector("[data-foundry-gm-assistant='open']")) return;
+
+  const button = root.ownerDocument.createElement("button");
+  button.type = "button";
+  button.className = "foundry-gm-assistant-launch";
+  button.dataset.foundryGmAssistant = "open";
+  button.setAttribute("aria-haspopup", "dialog");
+  const icon = root.ownerDocument.createElement("i");
+  icon.className = ICON;
+  icon.setAttribute("aria-hidden", "true");
+  button.append(icon, ` ${TITLE}`);
+  button.addEventListener("click", () => openAssistant());
+
+  const configure = root.querySelector('button[data-action="configureSettings"], button[data-action="configure"]');
+  if (configure) configure.after(button);
+  else root.prepend(button);
 }
 
 Hooks.once("init", () => {
   game.settings.register(ID, "endpoint", { scope: "client", config: false, type: String, default: DEFAULT_ENDPOINT });
   game.settings.register(ID, "token", { scope: "client", config: false, type: String, default: "" });
+  game.settings.registerMenu(ID, "openAssistant", {
+    name: TITLE,
+    label: "Открыть помощника",
+    hint: "Чат, предпросмотр правок и черновики макросов.",
+    icon: ICON,
+    type: Assistant,
+    restricted: true
+  });
 });
 
+Hooks.on("renderSettings", (_application, element) => addSettingsButton(element));
+Hooks.once("ready", () => addSettingsButton(globalThis.ui?.settings?.element));
+
 Hooks.on("getSceneControlButtons", controls => {
-  if (!game.user.isGM || !controls.tokens?.tools) return;
+  if (!game.user?.isGM || !controls.tokens?.tools) return;
   controls.tokens.tools[ID] = {
-    name: ID, title: "Помощник ведущего", icon: "fa-solid fa-wand-magic-sparkles", button: true,
+    name: ID, title: TITLE, icon: ICON, button: true,
     visible: true,
     order: Object.keys(controls.tokens.tools).length,
-    onChange: () => openAssistant(canvas.tokens?.controlled?.[0]?.actor ?? null)
+    onChange: () => openAssistant(globalThis.canvas?.tokens?.controlled?.[0]?.actor ?? null)
   };
 });
 
 Hooks.on("getHeaderControlsApplicationV2", (application, controls) => {
-  if (!game.user.isGM) return;
+  if (!game.user?.isGM) return;
   const subject = sheetDocument(application);
   if (!subject || controls.some(control => control.action === ID)) return;
   controls.push({
-    action: ID, label: "Помощник ведущего", icon: "fa-solid fa-wand-magic-sparkles",
+    action: ID, label: TITLE, icon: ICON,
     onClick: () => openAssistant(subject)
   });
 });
 
 function addLegacySheetButton(application, buttons) {
-  if (!game.user.isGM) return;
+  if (!game.user?.isGM) return;
   const subject = sheetDocument(application);
   if (!subject || buttons.some(button => button.class === ID)) return;
   buttons.unshift({
-    class: ID, label: "Помощник", icon: "fa-solid fa-wand-magic-sparkles",
+    class: ID, label: "Помощник", icon: ICON,
     onclick: () => openAssistant(subject)
   });
 }
